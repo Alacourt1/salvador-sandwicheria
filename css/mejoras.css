@@ -67,3 +67,26 @@
 
 /* 8 · Pie: sin el acceso de admin a la vista */
 .site-footer a[href="admin.html"] { display: none !important; }
+
+/* ═══ TANDA 2 ═══ */
+/* Computadora: inicio en dos columnas — texto a la izquierda, imagen a la derecha */
+@media (min-width: 1024px) {
+  .hero {
+    min-height: 74vh !important; align-items: center !important; padding: 56px 7vw !important;
+    background:
+      linear-gradient(90deg, var(--mj-bg) 0%, var(--mj-bg) 34%, rgba(7,11,23,.55) 54%, rgba(7,11,23,.05) 100%),
+      radial-gradient(60% 80% at 76% 50%, rgba(255,0,136,.16), transparent 70%),
+      var(--hero-bg, none) right center / 62% auto no-repeat #070b17 !important;
+  }
+  .hero .hero-inner { max-width: 1180px !important; width: 100% !important; margin: 0 auto !important; }
+  .hero h1 { font-size: clamp(2.4rem, 3.5vw, 3.5rem) !important; }
+}
+
+/* Celular: tarjetas de oferta en vertical, con la foto arriba y más grande */
+@media (max-width: 768px) {
+  .promo-card { flex-direction: column !important; align-items: stretch !important; }
+  .promo-card-img { width: 100% !important; height: 118px !important; min-height: 0 !important; flex: 0 0 auto !important; }
+  .promo-card-img img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+  .promo-card-body { padding: 10px 12px 12px !important; }
+  .promo-card-btn { width: 100% !important; justify-content: center !important; }
+}
