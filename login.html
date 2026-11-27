@@ -30,7 +30,7 @@
   </div>
 </div>
 <script type="module">
-  import { auth, signInWithEmailAndPassword } from './js/firebase.js';
+  import { auth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from './js/firebase.js';
   window.login = async () => {
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
@@ -45,6 +45,23 @@
       await signInWithEmailAndPassword(auth, email, password);
       window.location.href = 'admin.html';
     } catch (error) {
+      errEl.textContent = 'Email o contraseña incorrectos';
+      errEl.style.display = 'block';
+    }
+  };
+
+  // Ingresar con Google: el botón ya estaba en la página pero no tenía función.
+  window.loginGoogle = async () => {
+    const errEl = document.getElementById('loginError');
+    errEl.style.display = 'none';
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+      window.location.href = 'admin.html';
+    } catch (error) {
+      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return;
+      errEl.textContent = error?.code === 'auth/popup-blocked'
+        ? 'El navegador bloqueó la ventana de Google. Permitila y probá de nuevo.'
+        : 'No se pudo ingresar con Google. Probá de nuevo.';
       errEl.style.display = 'block';
     }
   };
