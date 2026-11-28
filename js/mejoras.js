@@ -58,10 +58,48 @@
     while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/©\s*20\d\d/, '© ' + anio);
   }
 
+  // Carga suave: mientras la foto baja se ve un brillo; al llegar aparece
+  // con un fundido. Si falla, se quita el estado de carga.
+  const FOTOS_LOCALES = {
+    'https://i.ibb.co/3y2Dscxp/IMG-20251125-WA5347.jpg': './img/productos/salvador-3y2Dscxp.webp',
+  };
+  function fotos() {
+    document.querySelectorAll('#menu-container .prod-thumb img, .promo-card-img img').forEach(img => {
+      if (img.dataset.mjFoto) return;
+      img.dataset.mjFoto = '1';
+      // Fotos ya achicadas y guardadas en la web (img/productos). Si una
+      // falta, vuelve sola a la original.
+      const local = FOTOS_LOCALES[img.getAttribute('src')];
+      if (local) {
+        const original = img.getAttribute('src');
+        img.addEventListener('error', () => { if (img.getAttribute('src') !== original) img.src = original; }, { once: true });
+        img.src = local;
+      }
+      img.decoding = 'async';
+      if (img.complete && img.naturalWidth) return;
+      img.classList.add('mj-cargando');
+      const listo = () => img.classList.remove('mj-cargando');
+      img.addEventListener('load', listo, { once: true });
+      img.addEventListener('error', listo, { once: true });
+    });
+  }
+
+  // Logo propio: triángulo de miga en neón (reemplaza el emoji de respaldo).
+  function logo() {
+    const caja = document.querySelector('.pub-logo-img-fallback');
+    if (!caja || caja.classList.contains('mj-logo')) return;
+    caja.classList.add('mj-logo');
+    caja.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mjG" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0" stop-color="#ff0088"/><stop offset="1" stop-color="#00e5ff"/></linearGradient></defs>'
+      + '<path d="M32 8 L57 53 H7 Z" fill="none" stroke="url(#mjG)" stroke-width="4.5" stroke-linejoin="round"/>'
+      + '<path d="M32 23 L45.5 46 H18.5 Z" fill="none" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M24.5 40 H39.5" stroke="#00e5ff" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
+
   let pendiente = false;
   const aplicar = () => {
     pendiente = false;
-    try { inicio(); ofertas(); tarjetas(); pie(); } catch (e) { console.warn('mejoras:', e); }
+    try { logo(); inicio(); ofertas(); tarjetas(); fotos(); pie(); } catch (e) { console.warn('mejoras:', e); }
   };
   aplicar();
   new MutationObserver(() => { if (!pendiente) { pendiente = true; requestAnimationFrame(aplicar); } })
